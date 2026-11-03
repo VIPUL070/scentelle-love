@@ -3,9 +3,15 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SignedIn, SignedOut, SignInButton, UserButton, useUser } from "@clerk/nextjs";
+import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
 import { motion, useReducedMotion } from "framer-motion";
-import { ChevronDown, Package, ShoppingBag, User } from "lucide-react";
+import {
+  ChevronDown,
+  Package,
+  ShoppingBag,
+  User,
+  LayoutDashboard,
+} from "lucide-react";
 
 import { IconButton, iconButtonClass } from "@/components/store/icon-button";
 import { Logo } from "@/components/store/logo";
@@ -14,6 +20,7 @@ import { SearchDialog } from "@/components/store/search-dialog";
 import { useCart, useCartCount } from "@/hooks/use-cart";
 import { primaryNav, scentLinks, type NavLink } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
+import { useIsAdmin } from "@/hooks/use-is-admin";
 
 // The underline lives on an inner <span class="link-underline"> so it sits under the text,
 // not at the bottom of the 44px-tall hit area.
@@ -31,7 +38,8 @@ function CartButton() {
   const openCart = useCart((state) => state.openCart);
   const reduceMotion = useReducedMotion();
 
-  const label = count > 0 ? `Cart, ${count} ${count === 1 ? "item" : "items"}` : "Cart";
+  const label =
+    count > 0 ? `Cart, ${count} ${count === 1 ? "item" : "items"}` : "Cart";
 
   const badge =
     count > 0 ? (
@@ -87,7 +95,7 @@ function ScentsMenu() {
         className={cn(
           "invisible absolute left-1/2 top-full z-50 w-80 -translate-x-1/2 translate-y-1 pt-3 opacity-0 transition-all duration-200 ease-luxe",
           "group-hover:visible group-hover:translate-y-0 group-hover:opacity-100",
-          "group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100",
+          "group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100"
         )}
       >
         <ul className="border border-candle-border bg-candle-canvas p-2 shadow-lift">
@@ -97,8 +105,12 @@ function ScentsMenu() {
                 href={link.href}
                 className="flex min-h-touch flex-col justify-center px-4 py-2 transition-colors hover:bg-candle-surface"
               >
-                <span className="font-display text-lg leading-tight">{link.label}</span>
-                <span className="text-xs normal-case tracking-normal text-candle-muted">{link.description}</span>
+                <span className="font-display text-lg leading-tight">
+                  {link.label}
+                </span>
+                <span className="text-xs normal-case tracking-normal text-candle-muted">
+                  {link.description}
+                </span>
               </Link>
             </li>
           ))}
@@ -124,15 +136,16 @@ function NavItem({ link, pathname }: { link: NavLink; pathname: string }) {
       aria-current={active ? "page" : undefined}
       className={desktopLink}
     >
-      <span className={cn("link-underline", active && "after:scale-x-100")}>{link.label}</span>
+      <span className={cn("link-underline", active && "after:scale-x-100")}>
+        {link.label}
+      </span>
     </Link>
   );
 }
 
 export function Navbar() {
   const pathname = usePathname();
-  const { user } = useUser();
-  const isAdmin = user?.publicMetadata?.role === "ADMIN";
+  const isAdmin = useIsAdmin();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -146,14 +159,17 @@ export function Navbar() {
     <header
       className={cn(
         "sticky top-0 z-40 border-b border-candle-border/70 bg-[#FDFBF7]/90 backdrop-blur-md transition-shadow duration-300",
-        scrolled && "shadow-soft",
+        scrolled && "shadow-soft"
       )}
     >
       <div className="container-page grid h-16 grid-cols-[1fr_auto_1fr] items-center lg:h-[4.75rem]">
         {/* Left: hamburger (mobile) / primary nav (desktop) */}
         <div className="flex items-center">
           <MobileNav />
-          <nav aria-label="Primary" className="hidden items-center gap-8 lg:flex">
+          <nav
+            aria-label="Primary"
+            className="hidden items-center gap-8 lg:flex"
+          >
             <NavItem link={primaryNav.shop} pathname={pathname} />
             <ScentsMenu />
             {primaryNav.rest.map((link) => (
@@ -168,7 +184,10 @@ export function Navbar() {
         {/* Right: actions */}
         <div className="flex items-center justify-end">
           {isAdmin && (
-            <Link href="/admin" className={cn(desktopLink, "mr-3 hidden xl:inline-flex")}>
+            <Link
+              href="/admin"
+              className={cn(desktopLink, "mr-3 hidden xl:inline-flex")}
+            >
               <span className="link-underline">Admin</span>
             </Link>
           )}
@@ -186,7 +205,18 @@ export function Navbar() {
               <div className="flex size-11 items-center justify-center">
                 <UserButton>
                   <UserButton.MenuItems>
-                    <UserButton.Link label="My orders" labelIcon={<Package className="size-4" />} href="/account" />
+                    <UserButton.Link
+                      label="My orders"
+                      labelIcon={<Package className="size-4" />}
+                      href="/account"
+                    />
+                    {isAdmin && (
+                      <UserButton.Link
+                        label="Admin dashboard"
+                        labelIcon={<LayoutDashboard className="size-4" />}
+                        href="/admin"
+                      />
+                    )}
                   </UserButton.MenuItems>
                 </UserButton>
               </div>
