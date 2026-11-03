@@ -1,0 +1,235 @@
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+  FAILED
+  REFUNDED
+}
+
+/// Scent wheel families used by the catalog's "Scent Profile" filter.
+enum ScentFamily {
+  WOODY
+  FLORAL
+  CITRUS
+  WARM_SPICY
+}
+
+model User {
+  id        String    @id // Clerk User ID
+  email     String    @unique
+  name      String?
+  role      Role      @default(CUSTOMER)
+  orders    Order[]
+  addresses Address[]
+  reviews   Review[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([email])
+}
+
+model Address {
+  id         String  @id @default(cuid())
+  userId     String?
+  user       User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName   String
+  street     String
+  apartment  String?
+  city       String
+  state      String
+  postalCode String
+  country    String  @default("IN")
+  phone      String
+  isDefault  Boolean @default(false)
+  orders     Order[]
+
+  @@index([userId])
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  imageUrl    String?
+  products    Product[]
+  createdAt   DateTime  @default(now())
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  description String   @db.Text
+  shortDesc   String?
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id])
+  isFeatured  Boolean  @default(false)
+  isArchived  Boolean  @default(false)
+
+  // Candle Sensory Specs
+  scentFamilies ScentFamily[] // drives the Woody / Floral / Citrus / Warm & Spicy filter
+  burnTime   String // e.g., "45-50 Hours"
+  waxType    String // e.g., "100% Natural Soy Wax"
+  wickType   String // e.g., "Crackling Wood Wick"
+  topNotes   String[] // e.g., ["Smoked Vanilla", "Sea Salt"]
+  heartNotes String[] // e.g., ["Amber Resin", "Cardamom"]
+  baseNotes  String[] // e.g., ["Sandalwood", "Dark Musk"]
+
+  variants  ProductVariant[]
+  reviews   Review[]
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  @@index([slug])
+  @@index([categoryId])
+  @@index([isArchived, isFeatured]) // storefront "featured / best sellers" queries
+}
+
+model ProductVariant {
+  id             String      @id @default(cuid())
+  productId      String
+  product        Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  title          String // e.g., "250g / Amber Glass Jar"
+  sku            String      @unique
+  priceInCents   Int // Integer currency (e.g., 149900 = 1,499.00)
+  compareAtPrice Int? // Strikethrough price
+  inventoryCount Int         @default(0)
+  images         String[] // UploadThing URLs
+  orderItems     OrderItem[]
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  @@index([sku])
+  @@index([productId])
+}
+
+model Coupon {
+  id              String    @id @default(cuid())
+  code            String    @unique
+  discountPercent Int? // Percentage (e.g., 15 for 15%)
+  discountAmount  Int? // Fixed value in cents
+  minOrderValue   Int       @default(0)
+  maxUses         Int?
+  usedCount       Int       @default(0)
+  isActive        Boolean   @default(true)
+  expiresAt       DateTime?
+  orders          Order[]
+  createdAt       DateTime  @default(now())
+}
+
+model Order {
+  id                String  @id @default(cuid())
+  orderNumber       String  @unique // e.g., CNDL-10023
+  userId            String?
+  user              User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  guestEmail        String?
+  shippingAddressId String
+  shippingAddress   Address @relation(fields: [shippingAddressId], references: [id])
+
+  items           OrderItem[]
+  subtotalInCents Int
+  shippingInCents Int         @default(0)
+  discountInCents Int         @default(0)
+  totalInCents    Int
+
+  couponId String?
+  coupon   Coupon? @relation(fields: [couponId], references: [id])
+
+  orderStatus     OrderStatus   @default(PENDING)
+  paymentStatus   PaymentStatus @default(UNPAID)
+  paymentProvider String // "RAZORPAY" or "STRIPE"
+  paymentId       String? // Gateway Order / Payment Intent ID
+  transactionId   String? // Captured Payment ID
+
+  trackingNumber String?
+  carrierName    String?
+  notes          String?
+
+  /// Stock for this order is held until this moment; unpaid orders past it are cancelled and the stock is returned.
+  reservationExpiresAt DateTime?
+  /// Set when the held stock was returned to inventory (expiry, failed gateway call, cancellation).
+  stockReleasedAt      DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([orderNumber])
+  @@index([paymentId])
+  @@index([userId]) // "my orders" on /account
+  @@index([guestEmail]) // guest order lookup
+  @@index([orderStatus, createdAt]) // admin fulfillment filters
+  @@index([paymentStatus, reservationExpiresAt]) // expiry sweep
+}
+
+/// One row per named counter. Incremented atomically inside the order transaction → gap-free, unique order numbers.
+model Counter {
+  key   String @id
+  value Int    @default(0)
+}
+
+model OrderItem {
+  id          String         @id @default(cuid())
+  orderId     String
+  order       Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId   String
+  variant     ProductVariant @relation(fields: [variantId], references: [id])
+  quantity    Int
+  priceAtSale Int
+
+  @@index([orderId])
+  @@index([variantId])
+}
+
+/// Newsletter sign-ups from the storefront footer.
+model Subscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  source    String? // where they signed up, e.g. "footer"
+  createdAt DateTime @default(now())
+}
+
+model WebhookEvent {
+  id        String   @id // Gateway Webhook ID (for idempotency)
+  eventType String
+  processed Boolean  @default(false)
+  payload   Json
+  createdAt DateTime @default(now())
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  authorName String
+  rating     Int // 1 to 5
+  comment    String   @db.Text
+  createdAt  DateTime @default(now())
+
+  @@index([productId])
+}

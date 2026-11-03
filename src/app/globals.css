@@ -1,0 +1,173 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* ── Candle palette (RGB channels, see tailwind.config.ts) ───────── */
+    --candle-canvas: 253 251 247; /* #FDFBF7 */
+    --candle-surface: 245 239 235; /* #F5EFEB */
+    --candle-surface-hover: 239 230 223; /* #EFE6DF */
+    --candle-border: 232 223 216; /* #E8DFD8 */
+    --candle-primary: 43 38 35; /* #2B2623 */
+    --candle-muted: 120 111 102; /* #786F66 */
+    --candle-accent: 196 154 108; /* #C49A6C */
+    --candle-accent-hover: 168 126 82; /* #A87E52 */
+    --candle-night: 28 25 23; /* #1C1917 */
+
+    /* ── shadcn/ui semantic tokens ───────────────────────────────────── */
+    --background: var(--candle-canvas);
+    --foreground: var(--candle-primary);
+    --card: var(--candle-canvas);
+    --card-foreground: var(--candle-primary);
+    --popover: var(--candle-canvas);
+    --popover-foreground: var(--candle-primary);
+    --primary: var(--candle-primary);
+    --primary-foreground: var(--candle-canvas);
+    --secondary: var(--candle-surface);
+    --secondary-foreground: var(--candle-primary);
+    --muted: var(--candle-surface);
+    --muted-foreground: var(--candle-muted);
+    --accent: var(--candle-surface-hover);
+    --accent-foreground: var(--candle-primary);
+    --destructive: 168 56 44; /* #A8382C: a muted brick, not alarm-red */
+    --destructive-foreground: var(--candle-canvas);
+    --success: 94 122 88; /* #5E7A58: sage */
+    --success-foreground: var(--candle-canvas);
+    --warning: 196 154 108; /* shares the amber accent: low-stock tags */
+    --warning-foreground: var(--candle-primary);
+    --border: var(--candle-border);
+    --input: var(--candle-border);
+    --ring: var(--candle-accent);
+
+    /* Reference storefronts use near-square corners; keep it crisp. */
+    --radius: 0.25rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-candle-canvas font-sans text-candle-primary antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display font-medium text-candle-primary;
+  }
+
+  ::selection {
+    background: rgb(var(--candle-accent) / 0.3);
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-candle-accent ring-offset-2 ring-offset-candle-canvas;
+  }
+
+  /* Number inputs: remove spinners (quantity steppers are custom) */
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+
+  /* Prevent iOS zoom-on-focus: inputs must be ≥16px on small screens */
+  @media (max-width: 639px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+}
+
+@layer components {
+  /* Letterspaced uppercase label (“CANDLES & DIFFUSERS”, “MOST POPULAR”) */
+  .eyebrow {
+    @apply font-sans text-eyebrow font-medium uppercase text-candle-muted;
+  }
+
+  /* Page gutter + max width */
+  .container-page {
+    @apply mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:px-8;
+  }
+
+  /* Sections flanked by hairlines: “—— MOST POPULAR ——” */
+  .section-title {
+    @apply flex items-center gap-6 font-display text-display-md;
+  }
+  .section-title::before,
+  .section-title::after {
+    content: "";
+    @apply h-px flex-1 bg-candle-border;
+  }
+
+  /* Animated underline link */
+  .link-underline {
+    @apply relative inline-block;
+  }
+  .link-underline::after {
+    content: "";
+    @apply absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-current transition-transform duration-300 ease-luxe;
+  }
+  .link-underline:hover::after,
+  .link-underline:focus-visible::after {
+    @apply scale-x-100;
+  }
+
+  /* Loading skeleton with a warm shimmer */
+  .skeleton {
+    @apply animate-shimmer rounded-md bg-[length:200%_100%];
+    background-image: linear-gradient(
+      90deg,
+      rgb(var(--candle-surface)) 0%,
+      rgb(var(--candle-surface-hover)) 50%,
+      rgb(var(--candle-surface)) 100%
+    );
+  }
+
+  /* Hide scrollbars on swipeable carousels but keep scrolling */
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Print: order invoices (orders/[orderNumber]) */
+@media print {
+  body {
+    background: #fff;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
