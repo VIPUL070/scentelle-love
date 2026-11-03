@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Toaster } from "sonner";
-
+import "./globals.css";
 import { CartHydrator } from "@/components/providers/cart-hydrator";
 import { siteConfig } from "@/lib/config";
 import { cn } from "@/lib/utils";
