@@ -3,7 +3,7 @@
  * Money is always stored as integer minor units (paise / cents); see `formatPrice` in utils.ts.
  */
 export const siteConfig = {
-  name: process.env.NEXT_PUBLIC_STORE_NAME ?? "Ember & Wick",
+  name: process.env.NEXT_PUBLIC_STORE_NAME ?? "Scentelle Love",
   tagline: "Hand-poured candles, slow-burning rituals.",
   description:
     "Small-batch artisanal soy candles hand-poured in amber glass, with crackling wood wicks and layered, natural fragrances.",
@@ -36,7 +36,7 @@ export const siteConfig = {
    * operate before going live (payment providers review these pages).
    */
   policies: {
-    legalName: process.env.NEXT_PUBLIC_LEGAL_NAME ?? "Ember & Wick",
+    legalName: process.env.NEXT_PUBLIC_LEGAL_NAME ?? "Scentelle Love",
     /** Registered / dispatch address. Leave empty to omit it from the Contact page. */
     businessAddress: process.env.NEXT_PUBLIC_BUSINESS_ADDRESS ?? "",
     dispatchWindow: "within 3 business days",
