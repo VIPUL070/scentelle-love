@@ -12,7 +12,7 @@ import {
   User,
   LayoutDashboard,
 } from "lucide-react";
-
+import { ThemeToggle } from "@/components/store/theme-toggle";
 import { IconButton, iconButtonClass } from "@/components/store/icon-button";
 import { Logo } from "@/components/store/logo";
 import { MobileNav } from "@/components/store/mobile-nav";
@@ -158,7 +158,7 @@ export function Navbar() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 border-b border-candle-border/70 bg-[#FDFBF7]/90 backdrop-blur-md transition-shadow duration-300",
+        "sticky top-0 z-40 border-b border-candle-border/70 bg-candle-canvas/90 backdrop-blur-md transition-shadow duration-300",
         scrolled && "shadow-soft"
       )}
     >
@@ -192,6 +192,7 @@ export function Navbar() {
             </Link>
           )}
           <SearchDialog />
+          <ThemeToggle className="hidden sm:inline-flex" />
 
           <div className="hidden sm:flex sm:items-center">
             <SignedOut>

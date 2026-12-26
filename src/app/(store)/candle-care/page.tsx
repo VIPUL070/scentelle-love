@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 export const metadata: Metadata = {
   title: "Candle care",
   description:
-    "How to burn a soy candle with a wood wick: the first burn, wick trimming, safety, and fixes for tunnelling, soot and a flame that keeps going out.",
+    "How to burn a soy candle: the first burn, wick trimming, safety, and fixes for tunnelling, soot and a flame that keeps going out.",
   alternates: { canonical: "/candle-care" },
 };
 
@@ -34,7 +34,7 @@ const fixes: { problem: string; fix: string }[] = [
     fix: "Snuff it, let it cool, trim the wick to 3 mm and move it away from drafts before relighting.",
   },
   {
-    problem: "The wood wick keeps going out",
+    problem: "The flame keeps going out",
     fix: "Trim the wick to 3 mm and relight across its full width. If the wick is drowning in melted wax, carefully pour a little off.",
   },
   {

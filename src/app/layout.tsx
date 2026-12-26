@@ -50,8 +50,13 @@ export const viewport: Viewport = {
   initialScale: 1,
   // `cover` lets the sticky mobile buy bar extend under the iOS home indicator (see .pb-safe)
   viewportFit: "cover",
-  themeColor: "#FDFBF7",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FDFBF7" },
+    { media: "(prefers-color-scheme: dark)", color: "#14110F" },
+  ],
 };
+
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("theme");var d=t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light";}catch(e){}})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -76,6 +81,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       }}
     >
       <html lang="en" className={cn(fontDisplay.variable, fontSans.variable)} suppressHydrationWarning>
+        <head>
+          <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        </head>
         <body className="min-h-dvh" suppressHydrationWarning>
           <a
             href="#main-content"

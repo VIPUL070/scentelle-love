@@ -6,7 +6,7 @@ export const siteConfig = {
   name: process.env.NEXT_PUBLIC_STORE_NAME ?? "Scentelle Love",
   tagline: "Hand-poured candles, slow-burning rituals.",
   description:
-    "Small-batch artisanal soy candles hand-poured in amber glass, with crackling wood wicks and layered, natural fragrances.",
+    "Hand-poured soy wax candles in clear jars and sculpted shapes, in six signature fragrances.",
   url: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
   locale: "en-IN",
   /** ISO 4217. Razorpay requires INR for domestic accounts; change for Stripe markets. */
@@ -17,7 +17,7 @@ export const siteConfig = {
    */
   timeZone: "Asia/Kolkata",
   /** Cart subtotal (minor units) above which shipping is free: drives the shipping meter. */
-  freeShippingThresholdInCents: 99900,
+  freeShippingThresholdInCents: 49900,
   /** Flat shipping fee (minor units) below the threshold. */
   flatShippingInCents: 9900,
   /** Variants with fewer units than this get the amber "Only N left" tag. */

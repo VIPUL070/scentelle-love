@@ -44,6 +44,36 @@
     --radius: 0.25rem;
   }
 
+  /* ── Dark theme ─────────────────────────────────────────────────────
+     Same token names, new values: warm near-black surfaces, cream text, brighter honey accent.
+     Components never change: bg-candle-canvas becomes dark, text-candle-primary becomes cream.
+     The class is toggled on <html> by the script in layout.tsx and the ThemeToggle button. */
+  .dark {
+    --candle-canvas: 20 17 15; /* #14110F */
+    --candle-surface: 29 25 22; /* #1D1916 */
+    --candle-surface-hover: 40 35 31; /* #28231F */
+    --candle-border: 52 46 41; /* #342E29 */
+    --candle-primary: 244 238 230; /* #F4EEE6 cream text */
+    --candle-muted: 166 156 146; /* #A69C92 */
+    --candle-accent: 214 172 122; /* #D6AC7A */
+    --candle-accent-hover: 228 190 144; /* #E4BE90 */
+    --candle-night: 10 8 7; /* #0A0807 deepest, for the editorial sections */
+
+    --destructive: 222 106 90; /* #DE6A5A */
+    --destructive-foreground: 20 17 15;
+    --success: 138 174 128; /* #8AAE80 */
+    --success-foreground: 20 17 15;
+    --warning: 214 172 122;
+    --warning-foreground: 43 38 35;
+  }
+
+  :root {
+    color-scheme: light;
+  }
+  .dark {
+    color-scheme: dark;
+  }
+
   * {
     @apply border-border;
   }
@@ -170,4 +200,24 @@
   .no-print {
     display: none !important;
   }
+}
+
+/* ── Dark theme helpers ─────────────────────────────────────────────────
+   Surfaces that stay dark (or a fixed colour) in BOTH themes keep the light palette inside them,
+   so their cream text and dark-on-pastel text never flip. */
+.dark .bg-candle-night,
+.keep-light {
+  --candle-canvas: 253 251 247;
+  --candle-surface: 245 239 235;
+  --candle-surface-hover: 239 230 223;
+  --candle-border: 232 223 216;
+  --candle-primary: 43 38 35;
+  --candle-muted: 120 111 102;
+  --candle-accent: 196 154 108;
+  --candle-accent-hover: 168 126 82;
+}
+
+/* Honey-coloured buttons and badges keep dark text in dark mode. */
+.dark .bg-candle-accent {
+  color: rgb(43 38 35);
 }

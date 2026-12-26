@@ -49,7 +49,7 @@ export function Footer() {
             <Logo tone="light" className="items-start" />
             <p className="mt-6 font-display text-2xl leading-snug text-candle-canvas/90">{siteConfig.tagline}</p>
             <p className="mt-4 text-sm leading-relaxed text-candle-canvas/60">
-              Natural soy wax and crackling wood wicks, poured by hand in small batches.
+              Hand-poured soy wax candles, made in small batches.
             </p>
           </div>
 

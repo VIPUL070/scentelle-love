@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 
 import { JsonLd } from "@/components/seo/json-ld";
 import { HeroCandle } from "@/components/store/hero-candle";
 import { ProductCard } from "@/components/store/product-card";
 import { Button } from "@/components/ui/button";
+import { siteConfig } from "@/lib/config";
 import { getFeaturedProducts } from "@/lib/queries/products";
 import { organizationJsonLd } from "@/lib/seo";
+import { siteImages } from "@/lib/site-images";
 import {
   SCENT_FAMILIES,
   SCENT_FAMILY_DESCRIPTIONS,
@@ -35,13 +38,13 @@ const SCENT_TILES: Record<ScentFamilyValue, { surface: string; text: string; mut
     text: "text-candle-primary",
     muted: "text-candle-primary/70",
   },
-  CITRUS: {
-    surface: "bg-[linear-gradient(160deg,#f4e2ae_0%,#e2bc62_100%)]",
+  FRESH: {
+    surface: "bg-[linear-gradient(160deg,#d6e6ec_0%,#93b9c8_100%)]",
     text: "text-candle-primary",
     muted: "text-candle-primary/70",
   },
-  WARM_SPICY: {
-    surface: "bg-[linear-gradient(160deg,#b86d4d_0%,#7f3f2b_100%)]",
+  SWEET_FRUITY: {
+    surface: "bg-[linear-gradient(160deg,#e3939f_0%,#a84a63_100%)]",
     text: "text-candle-canvas",
     muted: "text-candle-canvas/75",
   },
@@ -61,7 +64,7 @@ export default async function HomePage() {
               Light that takes its time.
             </h1>
             <p className="mt-6 max-w-md text-lg leading-relaxed text-candle-canvas/75">
-              Hand-poured soy candles with crackling wood wicks, scented in layers and made in small batches.
+              Hand-poured soy candles in clear jars and sculpted shapes, in six fragrances and made in small batches.
             </p>
             <div className="mt-10 flex flex-wrap gap-3">
               <Button asChild variant="invert" size="lg">
@@ -74,7 +77,20 @@ export default async function HomePage() {
           </div>
 
           <div className="relative mx-auto w-full max-w-[22rem] lg:max-w-none">
-            <HeroCandle className="mx-auto h-[24rem] w-auto lg:h-[34rem]" />
+            {siteImages.hero ? (
+              <div className="relative mx-auto aspect-[4/5] w-full max-w-[22rem] overflow-hidden lg:max-w-none">
+                <Image
+                  src={siteImages.hero}
+                  alt={`${siteConfig.name} candles`}
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 45vw, 90vw"
+                  className="object-cover"
+                />
+              </div>
+            ) : (
+              <HeroCandle className="mx-auto h-[24rem] w-auto lg:h-[34rem]" />
+            )}
           </div>
         </div>
       </section>
@@ -91,20 +107,35 @@ export default async function HomePage() {
         <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {SCENT_FAMILIES.map((family, index) => {
             const tile = SCENT_TILES[family];
+            const photo = siteImages.scents[family];
             return (
               <li key={family} className={cn(index % 2 === 1 && "lg:translate-y-10")}>
                 <Link
                   href={`/shop?scent=${SCENT_FAMILY_SLUGS[family]}`}
                   className={cn(
-                    "group flex aspect-[3/4] flex-col justify-end p-5 transition-transform duration-500 ease-luxe hover:-translate-y-1 sm:p-6",
+                    "keep-light group relative flex aspect-[3/4] flex-col justify-end overflow-hidden p-5 transition-transform duration-500 ease-luxe hover:-translate-y-1 sm:p-6",
                     tile.surface,
-                    tile.text,
+                    photo ? "text-candle-canvas" : tile.text,
                   )}
                 >
-                  <span className="font-display text-[1.75rem] font-medium leading-none sm:text-4xl">
+                  {photo && (
+                    <>
+                      <Image
+                        src={photo}
+                        alt=""
+                        fill
+                        sizes="(min-width: 1024px) 25vw, 50vw"
+                        className="object-cover transition-transform duration-700 ease-luxe group-hover:scale-105"
+                      />
+                      <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                    </>
+                  )}
+                  <span className="relative font-display text-[1.75rem] font-medium leading-none sm:text-4xl">
                     {SCENT_FAMILY_LABELS[family]}
                   </span>
-                  <span className={cn("mt-2 text-sm leading-snug", tile.muted)}>{SCENT_FAMILY_DESCRIPTIONS[family]}</span>
+                  <span className={cn("relative mt-2 text-sm leading-snug", photo ? "text-candle-canvas/85" : tile.muted)}>
+                    {SCENT_FAMILY_DESCRIPTIONS[family]}
+                  </span>
                 </Link>
               </li>
             );
@@ -158,12 +189,12 @@ export default async function HomePage() {
               <h2 className="font-display text-display-md">Made slowly, on purpose</h2>
               <div className="mt-6 space-y-4 leading-relaxed text-candle-muted">
                 <p>
-                  We pour natural soy wax into amber glass and set each candle with a crackling wood wick, so it burns
-                  evenly and sounds a little like a fire.
+                  We pour soy wax by hand into clear glass jars and hand-finished shapes: teddies, butterflies and
+                  flower charms, made in small batches.
                 </p>
                 <p>
-                  Each scent is built in three layers: a bright top note, a heart that shows itself as the wax melts,
-                  and a base that stays in the room after the flame is out.
+                  Six fragrances, from white oudh and sandalwood to berry bliss and fountain blue, so there is one for
+                  every mood.
                 </p>
               </div>
               <Button asChild variant="outline" className="mt-8">

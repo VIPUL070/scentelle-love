@@ -101,7 +101,7 @@ export function ProductView({ product }: ProductViewProps) {
     { label: "Wax", value: product.waxType },
     { label: "Wick", value: product.wickType },
     { label: "SKU", value: variant.sku },
-  ];
+  ].filter((spec) => spec.value.trim() !== "");
 
   return (
     <>

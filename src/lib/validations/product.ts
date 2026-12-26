@@ -66,8 +66,8 @@ export const productSchema = z
 
     // Candle sensory specs
     scentFamilies: z.array(z.enum(SCENT_FAMILIES)).max(SCENT_FAMILIES.length),
-    burnTime: z.string().trim().min(1, "Burn time is required, e.g. “45–50 hours”.").max(60),
-    waxType: z.string().trim().min(1, "Wax type is required, e.g. “100% natural soy wax”.").max(80),
+    burnTime: z.string().trim().max(60),
+    waxType: z.string().trim().max(80),
     wickType: z.string().trim().min(1, "Wick type is required, e.g. “Crackling wood wick”.").max(80),
     topNotes: noteList,
     heartNotes: noteList,

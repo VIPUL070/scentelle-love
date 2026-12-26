@@ -5,7 +5,7 @@ import Link from "next/link";
 import { SignedIn, SignedOut, SignInButton, useUser } from "@clerk/nextjs";
 import { motion, useReducedMotion } from "framer-motion";
 import { Instagram, Menu, X } from "lucide-react";
-
+import { ThemeToggle } from "@/components/store/theme-toggle";
 import { IconButton } from "@/components/store/icon-button";
 import { Logo } from "@/components/store/logo";
 import { Button } from "@/components/ui/button";
@@ -120,7 +120,7 @@ export function MobileNav() {
               )}
             </div>
           </SignedIn>
-
+          <ThemeToggle showLabel />
           <div className="flex items-center justify-between text-sm text-candle-muted">
             <a href={`mailto:${siteConfig.contactEmail}`} className="hover:text-candle-primary">
               {siteConfig.contactEmail}
