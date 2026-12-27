@@ -13,6 +13,8 @@ export interface OrderState {
 
 export function availableActions({ orderStatus, paymentStatus }: OrderState): FulfilmentAction[] {
   const paid = paymentStatus === "PAID";
+  // A refunded payment is final: nothing further can be done to the order, whatever its status says.
+  if (paymentStatus === "REFUNDED") return [];
 
   switch (orderStatus) {
     case "PENDING":

@@ -11,7 +11,7 @@ export function hmacSha256Hex(secret: string, payload: string): string {
 
 /** Constant-time comparison of two hex strings; false (never a throw) for any malformed input. */
 export function safeEqualHex(a: string, b: string): boolean {
-  if (a.length === 0 || a.length !== b.length || !/^[0-9a-f]+$/i.test(a) || !/^[0-9a-f]+$/i.test(b)) return false;
+  if (a.length === 0 || a.length % 2 !== 0 || a.length !== b.length || !/^[0-9a-f]+$/i.test(a) || !/^[0-9a-f]+$/i.test(b)) return false;
   return timingSafeEqual(Buffer.from(a, "hex"), Buffer.from(b, "hex"));
 }
 

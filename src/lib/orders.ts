@@ -72,7 +72,7 @@ export async function cancelUnpaidOrder(orderId: string, reason: string): Promis
 
     await releaseOrderStock(tx, orderId);
     return order;
-  });
+  },TX_OPTIONS);
 
   if (result?.paymentProvider === "STRIPE" && result.paymentId) {
     await expireStripeCheckoutSession(result.paymentId);
@@ -132,6 +132,7 @@ export interface MarkPaidInput {
  * once (browser callback, webhook, webhook retry): the first caller flips the status, the rest see
  * `already_paid`. Everything happens in one transaction.
  */
+const TX_OPTIONS = { maxWait: 10_000, timeout: 20_000 } as const;
 export async function markOrderPaid(input: MarkPaidInput): Promise<MarkPaidOutcome> {
   return db.$transaction(async (tx) => {
     const order = await tx.order.findFirst({
@@ -217,7 +218,7 @@ export async function markOrderPaid(input: MarkPaidInput): Promise<MarkPaidOutco
     }
 
     return { status, orderNumber: order.orderNumber } as const;
-  });
+  },TX_OPTIONS);
 }
 
 /** A failed payment attempt. The customer can still retry on the same gateway order, so stock stays held. */
