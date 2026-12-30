@@ -78,3 +78,5 @@ desktop.ini
 !.vscode/settings.json
 *.swp
 *.swo
+# clerk configuration (can include secrets)
+/.clerk/

@@ -1,6 +1,7 @@
 import * as React from "react";
 import Link from "next/link";
-
+import Image from "next/image";
+import { siteImages } from "@/lib/site-images";
 import { siteConfig } from "@/lib/config";
 import { cn } from "@/lib/utils";
 
@@ -28,19 +29,46 @@ export const Logo = React.forwardRef<HTMLAnchorElement, LogoProps>(
       )}
       {...props}
     >
-      <span className="font-display text-[1.375rem] font-semibold uppercase tracking-[0.32em] sm:text-[1.625rem]">
-        {siteConfig.name}
-      </span>
-      {!compact && (
-        <span
-          className={cn(
-            "mt-1.5 text-[0.5625rem] font-medium uppercase tracking-[0.34em]",
-            tone === "light" ? "text-candle-canvas/60" : "text-candle-muted",
+
+            {siteImages.logo ? (
+        <>
+          <Image
+            src={tone === "light" && siteImages.logoLight ? siteImages.logoLight : siteImages.logo}
+            alt={siteConfig.name}
+            width={600}
+            height={180}
+            priority
+            className={cn("h-14 w-auto sm:h-18 lg:h-24", tone === "dark" && siteImages.logoLight && "dark:hidden")}
+          />
+          {tone === "dark" && siteImages.logoLight && (
+            <Image
+              src={siteImages.logoLight}
+              alt=""
+              aria-hidden
+              width={600}
+              height={180}
+              className="h-14 w-auto sm:h-18 lg:h-24 dark:block"
+            />
           )}
-        >
-          Hand-poured candles
-        </span>
+        </>
+      ) : (
+        <>
+          <span className="font-display text-[1.375rem] font-semibold uppercase tracking-[0.32em] sm:text-[1.625rem]">
+            {siteConfig.name}
+          </span>
+          {!compact && (
+            <span
+              className={cn(
+                "mt-1.5 text-[0.5625rem] font-medium uppercase tracking-[0.34em]",
+                tone === "light" ? "text-candle-canvas/60" : "text-candle-muted",
+              )}
+            >
+              Hand-poured candles
+            </span>
+          )}
+        </>
       )}
+
     </Link>
   ),
 );

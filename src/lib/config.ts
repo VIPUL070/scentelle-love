@@ -38,7 +38,7 @@ export const siteConfig = {
   policies: {
     legalName: process.env.NEXT_PUBLIC_LEGAL_NAME ?? "Scentelle Love",
     /** Registered / dispatch address. Leave empty to omit it from the Contact page. */
-    businessAddress: process.env.NEXT_PUBLIC_BUSINESS_ADDRESS ?? "",
+    businessAddress: process.env.NEXT_PUBLIC_BUSINESS_ADDRESS ?? "918/39 lajpat nagar, Ambala city, Haryana 134003, India",
     dispatchWindow: "within 3 business days",
     deliveryWindow: "3 to 7 business days",
     /** Days after delivery within which a damaged, defective or wrong item can be reported. */
@@ -47,7 +47,7 @@ export const siteConfig = {
     lastUpdated: "24 October 2026",
   },
   social: {
-    instagram: "https://instagram.com/",
+    instagram: "https://www.instagram.com/scentelle.love?lqvp=N3FqOWg2dzB3b2gw",
     pinterest: "https://pinterest.com/",
   },
 } as const;

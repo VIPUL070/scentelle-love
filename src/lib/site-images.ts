@@ -10,11 +10,17 @@ import type { ScentFamilyValue } from "@/lib/scent";
  */
 export interface SiteImages {
   hero: string | null;
+  /** Header logo (transparent PNG or SVG). null = show the shop name as text. */
+  logo: string | null;
+  /** Optional version for dark backgrounds (footer, dark mode). Falls back to `logo`. */
+  logoLight: string | null;
   scents: Record<ScentFamilyValue, string | null>;
 }
 
 export const siteImages: SiteImages = {
   hero: null,
+  logo: "/brand/logo.png",
+  logoLight: null,
   scents: {
     WOODY: "/scents/woody.jpg",
     FLORAL: "/scents/floral.jpg",

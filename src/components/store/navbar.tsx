@@ -162,7 +162,7 @@ export function Navbar() {
         scrolled && "shadow-soft"
       )}
     >
-      <div className="container-page grid h-16 grid-cols-[1fr_auto_1fr] items-center lg:h-[4.75rem]">
+      <div className="container-page grid h-20 grid-cols-[1fr_auto_1fr] items-center lg:h-24">
         {/* Left: hamburger (mobile) / primary nav (desktop) */}
         <div className="flex items-center">
           <MobileNav />
