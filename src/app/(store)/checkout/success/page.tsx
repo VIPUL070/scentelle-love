@@ -140,6 +140,17 @@ export default async function OrderStatusPage({ searchParams }: SuccessPageProps
             <p className="mt-4 text-candle-muted">Placed {formatDateTime(order.createdAt)}</p>
           </div>
 
+          {isPaid && !needsRefund && (
+            <p>
+              <Link
+                href={`/invoice/${order.orderNumber}?t=${token}`}
+                className="text-sm underline underline-offset-4 hover:text-candle-accent-hover"
+              >
+                View / download invoice
+              </Link>
+            </p>
+          )}
+
           <Button asChild variant={isPaid ? "primary" : "outline"}>
             <Link href={isCancelled ? "/cart" : "/shop"}>{isCancelled ? "Back to cart" : "Keep shopping"}</Link>
           </Button>

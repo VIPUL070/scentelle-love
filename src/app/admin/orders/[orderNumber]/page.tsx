@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { OrderActions } from "@/components/admin/order-actions";
 import { StatusPill } from "@/components/admin/ui";
 import { needsRefund } from "@/lib/order-transitions";
+import { orderAccessToken } from "@/lib/orders";
 import { getOrderDetail } from "@/lib/queries/admin";
 import { formatDateTime, formatPrice } from "@/lib/utils";
 
@@ -35,7 +36,21 @@ export default async function AdminOrderPage({ params }: Props) {
         <h1 className="font-display text-display-md">{order.orderNumber}</h1>
         <StatusPill status={order.orderStatus} />
         <StatusPill status={order.paymentStatus} />
-        <p className="w-full text-sm text-candle-muted">Placed {formatDateTime(order.createdAt)}</p>
+        <p className="w-full text-sm text-candle-muted">
+          Placed {formatDateTime(order.createdAt)}
+          {order.paymentStatus === "PAID" && order.orderStatus !== "CANCELLED" && (
+            <>
+              {" · "}
+              <Link
+                href={`/invoice/${order.orderNumber}?t=${orderAccessToken(order.orderNumber)}`}
+                target="_blank"
+                className="underline underline-offset-4 hover:text-candle-primary"
+              >
+                Invoice
+              </Link>
+            </>
+          )}
+        </p>
       </header>
 
       {needsRefund(order) && (
